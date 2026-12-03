@@ -15,6 +15,7 @@
     "MaterialRuleContextMixin",
     "MaterialSystemMixin",
     "MinecraftServerMixin",
+    "NetherFossilPieceMixin",
     "NoiseBasedChunkGeneratorMixin",
     "NoiseChunkMixin",
     "OceanMonumentMixin",

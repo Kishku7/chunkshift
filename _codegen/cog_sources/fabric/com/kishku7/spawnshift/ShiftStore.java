@@ -51,11 +51,12 @@ public final class ShiftStore {
         Path file = worldFolder.resolve(FILE);
         SpawnShift shift = null;
         if (Files.exists(file)) {
-            shift = read(file);
+            // A world saved before the Nether setting existed keeps its Nether where it is.
+            shift = read(file, false);
         } else if (newWorld) {
             if (dedicated) {
                 Path config = FabricLoader.getInstance().getConfigDir().resolve(FILE);
-                shift = Files.exists(config) ? read(config) : null;
+                shift = Files.exists(config) ? read(config, true) : null;
             } else {
                 shift = pending;
             }
@@ -64,14 +65,15 @@ public final class ShiftStore {
             }
         }
         pending = null;
-        if (shift != null) {
-            LOG.info("Overworld shifted by {}, {}: original {}, {} is now at {}, {}",
-                    shift.offsetX(), shift.offsetZ(), shift.x(), shift.z(), shift.spawnX(), shift.spawnZ());
-        }
         return shift;
     }
 
-    private static SpawnShift read(final Path file) {
+    public static void report(final String dimension, final SpawnShift shift) {
+        LOG.info("{} shifted by {}, {}: original {}, {} is now at {}, {}", dimension,
+                shift.offsetX(), shift.offsetZ(), shift.x(), shift.z(), shift.spawnX(), shift.spawnZ());
+    }
+
+    private static SpawnShift read(final Path file, final boolean netherDefault) {
         Properties p = new Properties();
         try (Reader in = Files.newBufferedReader(file, StandardCharsets.UTF_8)) {
             p.load(in);
@@ -79,7 +81,8 @@ public final class ShiftStore {
             throw new UncheckedIOException("Cannot read " + file, e);
         }
         // A broken file must stop the load: generating unshifted chunks into a shifted world ruins it.
-        return SpawnShift.parse(p.getProperty("x", ""), p.getProperty("y", ""), p.getProperty("z", ""));
+        return SpawnShift.parse(p.getProperty("x", ""), p.getProperty("y", ""), p.getProperty("z", ""),
+                Boolean.parseBoolean(p.getProperty("nether", Boolean.toString(netherDefault)).trim()));
     }
 
     private static void write(final Path file, final SpawnShift shift) {
@@ -87,6 +90,7 @@ public final class ShiftStore {
         p.setProperty("x", Integer.toString(shift.x()));
         p.setProperty("y", shift.y() == null ? "" : shift.y().toString());
         p.setProperty("z", Integer.toString(shift.z()));
+        p.setProperty("nether", Boolean.toString(shift.nether()));
         try {
             Files.createDirectories(file.getParent());
             try (Writer out = Files.newBufferedWriter(file, StandardCharsets.UTF_8)) {

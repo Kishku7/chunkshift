@@ -3,6 +3,7 @@ package com.kishku7.spawnshift.client;
 import com.kishku7.spawnshift.ShiftStore;
 import com.kishku7.spawnshift.SpawnShift;
 import net.minecraft.client.gui.components.Button;
+import net.minecraft.client.gui.components.Checkbox;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.components.StringWidget;
 import net.minecraft.client.gui.layouts.FrameLayout;
@@ -12,7 +13,7 @@ import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
 import org.jspecify.annotations.Nullable;
 
-/** The three coordinate boxes. All blank means a normal world. */
+/** The three coordinate boxes and the Nether checkbox. Blank boxes mean a normal world. */
 public class SpawnShiftScreen extends Screen {
     private static final int WIDTH = 260;
 
@@ -20,6 +21,7 @@ public class SpawnShiftScreen extends Screen {
     private @Nullable String x;
     private @Nullable String y;
     private @Nullable String z;
+    private boolean nether;
     private String error = "";
 
     public SpawnShiftScreen(final @Nullable Screen parent) {
@@ -34,6 +36,7 @@ public class SpawnShiftScreen extends Screen {
             this.x = current == null ? "" : Integer.toString(current.x());
             this.y = current == null || current.y() == null ? "" : current.y().toString();
             this.z = current == null ? "" : Integer.toString(current.z());
+            this.nether = current == null || current.nether();
         }
 
         LinearLayout layout = LinearLayout.vertical().spacing(4);
@@ -42,6 +45,10 @@ public class SpawnShiftScreen extends Screen {
         this.field(layout, "X", this.x, value -> this.x = value);
         this.field(layout, "Y (optional)", this.y == null ? "" : this.y, value -> this.y = value);
         this.field(layout, "Z", this.z == null ? "" : this.z, value -> this.z = value);
+        layout.addChild(Checkbox.builder(Component.literal("Shift the Nether also?"), this.font)
+                .selected(this.nether)
+                .onValueChange((box, value) -> this.nether = value)
+                .build());
         StringWidget message = layout.addChild(new StringWidget(WIDTH, 12, Component.literal(this.error), this.font));
         LinearLayout buttons = layout.addChild(LinearLayout.horizontal().spacing(4));
         buttons.addChild(Button.builder(CommonComponents.GUI_DONE, b -> this.accept(message)).width(128).build());
@@ -70,7 +77,7 @@ public class SpawnShiftScreen extends Screen {
             return;
         }
         try {
-            ShiftStore.setDraft(SpawnShift.parse(sx, sy, sz));
+            ShiftStore.setDraft(SpawnShift.parse(sx, sy, sz, this.nether));
             this.onClose();
         } catch (NumberFormatException e) {
             this.error = "X and Z need whole numbers";

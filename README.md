@@ -9,15 +9,18 @@ of 0,0 and world spawn is put on it. Leave the boxes blank for a normal world.
 The values are saved as `spawnshift.properties` in the world folder. Keep the mod installed for as
 long as that world generates new chunks, and do not edit the file after chunks exist.
 
-Dedicated server: put `spawnshift.properties` (`x=`, `y=`, `z=`) in `config/` before the world is
+Dedicated server: put `spawnshift.properties` (`x=`, `y=`, `z=`, `nether=true|false`, default true) in `config/` before the world is
 first created.
 
 ## What moves
 
-Overworld only. Terrain, caves, biomes, water and lava pockets, surface layers and structures match the
+The Overworld always moves. Terrain, caves, biomes, water and lava pockets, surface layers and structures match the
 original. Trees and ores mostly match. Strongholds are the exception: they stay ringed around the new
 spawn, because the original ones would be millions of blocks away. Mob behaviour tied to a chunk, such as
 slime chunks, is not moved.
+
+The Nether moves too unless you untick "Shift the Nether also?": it moves by one eighth of the Overworld shift, so
+portals lead where they did in the original seed, to within 8 Nether blocks. The End never moves.
 
 ## Build
 

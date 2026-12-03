@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.3.0
+
+- New "Shift the Nether also?" checkbox on the Spawn Shift screen (`nether=true` in spawnshift.properties).
+  The Nether moves by one eighth of the Overworld shift, so portals lead where they did in the original
+  seed, to within 8 Nether blocks. On by default for new worlds; worlds made with an older version keep
+  their Nether where it is.
+
 ## 0.2.0
 
 - Structures now generate where the original seed puts them: placement, layout, chest contents and block

@@ -18,7 +18,7 @@ import net.minecraft.world.level.storage.LevelStorageSource;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 
-/** Arms the overworld's RandomState before anything samples it. */
+/** Arms the RandomState of a shifted dimension before anything samples it. */
 @Mixin(ChunkMap.class)
 public class ChunkMapMixin {
     @WrapOperation(method = "<init>", at = @At(value = "INVOKE",
@@ -26,10 +26,15 @@ public class ChunkMapMixin {
     private ChunkGeneratorStructureState spawnshift$arm(final ChunkGenerator generator, final HolderLookup<StructureSet> sets,
             final RandomState randomState, final long seed, final Operation<ChunkGeneratorStructureState> original,
             @Local(argsOnly = true) final ServerLevel level, @Local(argsOnly = true) final LevelStorageSource.LevelStorageAccess storage) {
-        if (level.dimension() == Level.OVERWORLD) {
+        boolean overworld = level.dimension() == Level.OVERWORLD;
+        if (overworld || level.dimension() == Level.NETHER) {
             SpawnShift shift = ShiftStore.forWorld(storage.getLevelDirectory().path(),
                     !level.getServer().getWorldData().overworldData().isInitialized(), level.getServer().isDedicatedServer());
+            if (shift != null && !overworld) {
+                shift = shift.forNether();
+            }
             if (shift != null) {
+                ShiftStore.report(overworld ? "Overworld" : "Nether", shift);
                 ((Shiftable) (Object) randomState).spawnshift$setShift(shift);
             }
         }

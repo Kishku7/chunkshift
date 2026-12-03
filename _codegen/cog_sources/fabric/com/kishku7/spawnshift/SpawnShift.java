@@ -6,7 +6,7 @@ import org.jspecify.annotations.Nullable;
  * The spot of the original seed that should end up at spawn. The world is moved by whole chunks (so
  * chunk-seeded generation can be moved with it), which leaves the chosen spot a few blocks off 0,0.
  */
-public record SpawnShift(int x, @Nullable Integer y, int z) {
+public record SpawnShift(int x, @Nullable Integer y, int z, boolean nether) {
     public static final int LIMIT = 29_000_000;
 
     public SpawnShift {
@@ -46,7 +46,19 @@ public record SpawnShift(int x, @Nullable Integer y, int z) {
         return Math.floorDiv(block + 8, 16) * 16;
     }
 
-    public static SpawnShift parse(final String x, final String y, final String z) {
-        return new SpawnShift(Integer.parseInt(x.trim()), y.isBlank() ? null : Integer.valueOf(y.trim()), Integer.parseInt(z.trim()));
+    /**
+     * The shift the Nether of this world gets, or null if it stays where it is: one eighth of the
+     * Overworld's, so portals lead where they did in the original seed. It is rounded to whole chunks
+     * again, so portals can be out by up to 8 Nether blocks.
+     */
+    public @Nullable SpawnShift forNether() {
+        return this.nether
+                ? new SpawnShift(Math.floorDiv(offsetX(), 8), null, Math.floorDiv(offsetZ(), 8), false)
+                : null;
+    }
+
+    public static SpawnShift parse(final String x, final String y, final String z, final boolean nether) {
+        return new SpawnShift(Integer.parseInt(x.trim()), y.isBlank() ? null : Integer.valueOf(y.trim()),
+                Integer.parseInt(z.trim()), nether);
     }
 }
