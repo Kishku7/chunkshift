@@ -1,0 +1,99 @@
+package com.kishku7.spawnshift;
+
+import java.io.IOException;
+import java.io.Reader;
+import java.io.UncheckedIOException;
+import java.io.Writer;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.Properties;
+import net.fabricmc.loader.api.FabricLoader;
+import org.jspecify.annotations.Nullable;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
+/**
+ * Where a world's shift lives: spawnshift.properties in the world folder. It is only ever created for a
+ * world that has not generated yet, from the Create New World screen or, on a dedicated server, from
+ * config/spawnshift.properties.
+ */
+public final class ShiftStore {
+    private static final String FILE = "spawnshift.properties";
+    private static final Logger LOG = LoggerFactory.getLogger("spawnshift");
+
+    /** What the Create New World screen currently holds. */
+    private static volatile @Nullable SpawnShift draft;
+    /** The draft of the world being created right now. */
+    private static volatile @Nullable SpawnShift pending;
+
+    private ShiftStore() {
+    }
+
+    public static @Nullable SpawnShift draft() {
+        return draft;
+    }
+
+    public static void setDraft(final @Nullable SpawnShift shift) {
+        draft = shift;
+    }
+
+    public static void reset() {
+        draft = null;
+        pending = null;
+    }
+
+    public static void commitDraft() {
+        pending = draft;
+    }
+
+    public static @Nullable SpawnShift forWorld(final Path worldFolder, final boolean newWorld, final boolean dedicated) {
+        Path file = worldFolder.resolve(FILE);
+        SpawnShift shift = null;
+        if (Files.exists(file)) {
+            shift = read(file);
+        } else if (newWorld) {
+            if (dedicated) {
+                Path config = FabricLoader.getInstance().getConfigDir().resolve(FILE);
+                shift = Files.exists(config) ? read(config) : null;
+            } else {
+                shift = pending;
+            }
+            if (shift != null) {
+                write(file, shift);
+            }
+        }
+        pending = null;
+        if (shift != null) {
+            LOG.info("Overworld shifted by {}, {}: original {}, {} is now at {}, {}",
+                    shift.offsetX(), shift.offsetZ(), shift.x(), shift.z(), shift.spawnX(), shift.spawnZ());
+        }
+        return shift;
+    }
+
+    private static SpawnShift read(final Path file) {
+        Properties p = new Properties();
+        try (Reader in = Files.newBufferedReader(file, StandardCharsets.UTF_8)) {
+            p.load(in);
+        } catch (IOException e) {
+            throw new UncheckedIOException("Cannot read " + file, e);
+        }
+        // A broken file must stop the load: generating unshifted chunks into a shifted world ruins it.
+        return SpawnShift.parse(p.getProperty("x", ""), p.getProperty("y", ""), p.getProperty("z", ""));
+    }
+
+    private static void write(final Path file, final SpawnShift shift) {
+        Properties p = new Properties();
+        p.setProperty("x", Integer.toString(shift.x()));
+        p.setProperty("y", shift.y() == null ? "" : shift.y().toString());
+        p.setProperty("z", Integer.toString(shift.z()));
+        try {
+            Files.createDirectories(file.getParent());
+            try (Writer out = Files.newBufferedWriter(file, StandardCharsets.UTF_8)) {
+                p.store(out, "Spawn Shift: original coordinates moved to spawn. Do not change after chunks exist.");
+            }
+        } catch (IOException e) {
+            throw new UncheckedIOException("Cannot write " + file, e);
+        }
+    }
+}
