@@ -3,14 +3,27 @@
   "package": "com.kishku7.spawnshift.mixin",
   "compatibilityLevel": "JAVA_25",
   "mixins": [
+    "CappedProcessorMixin",
     "ChunkGeneratorMixin",
+    "ChunkLoadMixin",
     "ChunkMapMixin",
+    "DesertPyramidPieceMixin",
+    "DesertPyramidStructureMixin",
+    "GenerationContextMixin",
+    "JigsawPlacementMixin",
+    "JigsawStructureMixin",
     "MaterialRuleContextMixin",
     "MaterialSystemMixin",
     "MinecraftServerMixin",
     "NoiseBasedChunkGeneratorMixin",
     "NoiseChunkMixin",
-    "RandomStateMixin"
+    "OceanMonumentMixin",
+    "RandomStateMixin",
+    "RuleProcessorMixin",
+    "StrongholdStructureMixin",
+    "StructureCheckMixin",
+    "StructurePlaceSettingsMixin",
+    "StructurePlacementMixin"
   ],
   "client": [
     "CreateWorldMoreTabMixin",

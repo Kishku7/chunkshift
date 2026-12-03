@@ -26,6 +26,14 @@ public record SpawnShift(int x, @Nullable Integer y, int z) {
         return nearestChunkEdge(z);
     }
 
+    public int offsetChunkX() {
+        return offsetX() >> 4;
+    }
+
+    public int offsetChunkZ() {
+        return offsetZ() >> 4;
+    }
+
     public int spawnX() {
         return x - offsetX();
     }

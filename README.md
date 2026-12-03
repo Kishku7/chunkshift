@@ -14,9 +14,10 @@ first created.
 
 ## What moves
 
-Overworld only. Terrain, caves, biomes, water and lava pockets and surface layers match the original.
-Trees and ores mostly match. **Structures do not move**: they generate at other places than in the
-original seed.
+Overworld only. Terrain, caves, biomes, water and lava pockets, surface layers and structures match the
+original. Trees and ores mostly match. Strongholds are the exception: they stay ringed around the new
+spawn, because the original ones would be millions of blocks away. Mob behaviour tied to a chunk, such as
+slime chunks, is not moved.
 
 ## Build
 
