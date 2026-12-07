@@ -24,7 +24,9 @@
     "StrongholdStructureMixin",
     "StructureCheckMixin",
     "StructurePlaceSettingsMixin",
-    "StructurePlacementMixin"
+    "StructurePlacementMixin",
+    "StructureSetMixin",
+    "SurfaceExtensionsMixin"
   ],
   "client": [
     "CreateWorldMoreTabMixin",

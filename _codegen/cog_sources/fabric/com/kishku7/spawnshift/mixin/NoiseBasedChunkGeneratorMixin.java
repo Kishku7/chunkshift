@@ -1,6 +1,11 @@
 package com.kishku7.spawnshift.mixin;
 
 import com.kishku7.spawnshift.Shiftable;
+import net.minecraft.world.level.chunk.ChunkAccess;
+import net.minecraft.world.level.levelgen.densityfunction.DensityVolume;
+import net.minecraft.world.level.levelgen.blending.Blender;
+import net.minecraft.util.context.ContextMap;
+import com.kishku7.spawnshift.ShiftScope;
 import com.kishku7.spawnshift.SpawnShift;
 import com.kishku7.spawnshift.UnshiftedBeardifier;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
@@ -17,12 +22,24 @@ import org.spongepowered.asm.mixin.injection.At;
 
 @Mixin(NoiseBasedChunkGenerator.class)
 public class NoiseBasedChunkGeneratorMixin {
-    @WrapOperation(method = "createNoiseChunk", at = @At(value = "INVOKE",
+    /** The terrain fields are built by a static helper that no longer sees the RandomState: hand it over. */
+    @WrapOperation(method = "buildTerrain*", at = @At(value = "INVOKE",
+            target = "Lnet/minecraft/world/level/levelgen/NoiseBasedChunkGenerator;chunkSamplerFields(Lnet/minecraft/world/level/chunk/ChunkAccess;Lnet/minecraft/world/level/levelgen/blending/Blender;Lnet/minecraft/world/level/StructureManager;Lnet/minecraft/world/level/levelgen/densityfunction/DensityVolume;)Lnet/minecraft/util/context/ContextMap;"))
+    private ContextMap spawnshift$fields(final ChunkAccess chunk, final Blender blender, final StructureManager structures,
+            final DensityVolume volume, final Operation<ContextMap> original, @Local(argsOnly = true) final RandomState randomState) {
+        SpawnShift previous = ShiftScope.enter(Shiftable.of(randomState));
+        try {
+            return original.call(chunk, blender, structures, volume);
+        } finally {
+            ShiftScope.restore(previous);
+        }
+    }
+
+    @WrapOperation(method = "chunkSamplerFields", at = @At(value = "INVOKE",
             target = "Lnet/minecraft/world/level/levelgen/Beardifier;forStructuresInChunk(Lnet/minecraft/world/level/StructureManager;Lnet/minecraft/world/level/ChunkPos;)Lnet/minecraft/world/level/levelgen/Beardifier;"))
-    private Beardifier spawnshift$beard(final StructureManager structures, final ChunkPos pos, final Operation<Beardifier> original,
-            @Local(argsOnly = true) final RandomState randomState) {
+    private static Beardifier spawnshift$beard(final StructureManager structures, final ChunkPos pos, final Operation<Beardifier> original) {
         Beardifier beardifier = original.call(structures, pos);
-        SpawnShift shift = ((Shiftable) (Object) randomState).spawnshift$getShift();
+        SpawnShift shift = ShiftScope.current();
         if (shift == null || beardifier == Beardifier.EMPTY) {
             return beardifier;
         }
@@ -30,7 +47,7 @@ public class NoiseBasedChunkGeneratorMixin {
     }
 
     /** Carvers (ravines, tunnel caves) are seeded by the chunk they start in. */
-    @WrapOperation(method = "generateCarvers", at = @At(value = "INVOKE",
+    @WrapOperation(method = "generateCarvingMask", at = @At(value = "INVOKE",
             target = "Lnet/minecraft/world/level/levelgen/WorldgenRandom;setLargeFeatureSeed(JII)V"))
     private void spawnshift$carverSeed(final WorldgenRandom random, final long seed, final int chunkX, final int chunkZ,
             final Operation<Void> original, @Local(argsOnly = true) final RandomState randomState) {

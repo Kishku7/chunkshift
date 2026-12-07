@@ -13,10 +13,6 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 /** Adds the "Spawn Shift" button under the three vanilla buttons of the More tab. */
 @Mixin(targets = "net.minecraft.client.gui.screens.worldselection.CreateWorldScreen$MoreTab")
 public abstract class CreateWorldMoreTabMixin extends GridLayoutTab {
-    private CreateWorldMoreTabMixin(final Component title) {
-        super(title);
-    }
-
     @Inject(method = "<init>", at = @At("TAIL"))
     private void spawnshift$button(final CallbackInfo ci) {
         this.layout.addChild(Button.builder(Component.literal("Spawn Shift..."), button -> {
