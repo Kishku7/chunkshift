@@ -18,6 +18,6 @@ $genR = Join-Path $cellDir 'gen\src\main\resources'
 New-Item -ItemType Directory -Force -Path $genJ, $genR | Out-Null
 Copy-Item (Join-Path $cg 'cog_sources\fabric\com') $genJ -Recurse -Force
 Copy-Item (Join-Path $cg 'cog_sources\resources\*') $genR -Recurse -Force
-('{"pack":{"description":"Spawn Shift","pack_format":97,"min_format":97,"max_format":97}}') |
+('{"pack":{"description":"Chunk Shift","pack_format":104,"min_format":104,"max_format":104}}') |
     Set-Content (Join-Path $genR 'pack.mcmeta') -Encoding utf8NoBOM
 Write-Host "cog-gen OK: $Cell"

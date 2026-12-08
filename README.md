@@ -1,15 +1,15 @@
-# Spawn Shift
+# Chunk Shift
 
-Pick a far-off spot in a seed and create a world with that spot at spawn. Fabric, Minecraft 26.3.
+Pick a far-off spot in a seed and create a world with that spot at spawn. Fabric, Minecraft 26.4.
 
-On **Create New World -> More -> Spawn Shift...** enter the X, Y (optional) and Z of the spot as you
+On **Create New World -> More -> Chunk Shift...** enter the X, Y (optional) and Z of the spot as you
 saw it in the original seed. The world is moved by whole chunks, so the spot lands within 8 blocks
 of 0,0 and world spawn is put on it. Leave the boxes blank for a normal world.
 
-The values are saved as `spawnshift.properties` in the world folder. Keep the mod installed for as
+The values are saved as `chunkshift.properties` in the world folder. Keep the mod installed for as
 long as that world generates new chunks, and do not edit the file after chunks exist.
 
-Dedicated server: put `spawnshift.properties` (`x=`, `y=`, `z=`, `nether=true|false`, default true) in `config/` before the world is
+Dedicated server: put `chunkshift.properties` (`x=`, `y=`, `z=`, `nether=true|false`, default true) in `config/` before the world is
 first created.
 
 ## What moves

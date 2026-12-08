@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.4.0
+
+- Renamed from Spawn Shift to Chunk Shift (mod id `chunkshift`). Worlds and servers that already have a
+  `spawnshift.properties` keep working. Remove the old jar: the two cannot be installed together.
+- Built for Minecraft 26.4.
+
 ## 0.3.0
 
 - New "Shift the Nether also?" checkbox on the Spawn Shift screen (`nether=true` in spawnshift.properties).

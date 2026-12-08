@@ -1,8 +1,8 @@
 {
   "schemaVersion": 1,
-  "id": "spawnshift",
+  "id": "chunkshift",
   "version": "${version}",
-  "name": "Spawn Shift",
+  "name": "Chunk Shift",
   "description": "Pick a far-off spot of a seed on the Create New World screen and generate the world with that spot at spawn.",
   "authors": ["Kishku7"],
   "contact": {
@@ -10,7 +10,10 @@
   },
   "license": "ARR",
   "environment": "*",
-  "mixins": ["spawnshift.mixins.json"],
+  "mixins": ["chunkshift.mixins.json"],
+  "breaks": {
+    "spawnshift": "*"
+  },
   "depends": {
     "fabricloader": ">=0.19.0",
     "minecraft": [">=${mcLower}", "<${mcUpper}"]
