@@ -12,6 +12,10 @@ long as that world generates new chunks, and do not edit the file after chunks e
 Dedicated server: put `chunkshift.properties` (`x=`, `y=`, `z=`, `nether=true|false`, default true) in `config/` before the world is
 first created.
 
+## Download
+
+Jars are on the [releases page](https://github.com/Kishku7/chunkshift/releases). Licence: GPL-3.0-only.
+
 ## What moves
 
 The Overworld always moves. Terrain, caves, biomes, water and lava pockets, surface layers and structures match the

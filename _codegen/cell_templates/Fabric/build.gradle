@@ -17,6 +17,10 @@ dependencies {
     compileOnly localRuntime("net.fabricmc:fabric-loader:${project.loader_version}")
 }
 
+jar {
+    from("../LICENSE")
+}
+
 processResources {
     inputs.properties(["version": project.version, "mcLower": project.mc_lower, "mcUpper": project.mc_upper])
     filesMatching("fabric.mod.json") {
